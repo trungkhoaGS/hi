@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gửi Huệ Nhi ❤️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts hỗ trợ tiếng Việt mềm mại, lãng mạn -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --env-back: #f48fb1;
+            --env-front-left: #f8bbd0;
+            --env-front-right: #f48fb1;
+            --env-front-bottom: #f06292;
+            --env-flap: #ec407a;
+            --heart-red: #e11d48;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at top, #fff1f5 0%, #ffe4ec 45%, #fbcfe8 100%);
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-romantic {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* Hiệu ứng nhịp đập cho trái tim niêm phong */
+        @keyframes heartbeat {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            15% { transform: translate(-50%, -50%) scale(1.16); }
+            30% { transform: translate(-50%, -50%) scale(1); }
+            45% { transform: translate(-50%, -50%) scale(1.12); }
+            60% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 4px 10px rgba(225, 29, 72, 0.45)); }
+            50% { filter: drop-shadow(0 6px 18px rgba(225, 29, 72, 0.75)); }
+        }
+
+        /* Hiệu ứng trôi nhẹ cho toàn bộ bao thư khi chưa mở */
+        @keyframes floatEnvelope {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .envelope-float {
+            animation: floatEnvelope 3.8s ease-in-out infinite;
+        }
+
+        .envelope-wrapper.open .envelope-float {
+            animation: none;
+        }
+
+        /* Khung bao thư chính - co giãn linh hoạt theo màn hình */
+        .envelope-stage {
+            position: relative;
+            width: min(88vw, 350px);
+            height: min(58vw, 230px);
+            perspective: 1200px;
+            cursor: pointer;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .envelope-wrapper.open .envelope-stage {
+            transform: translateY(55px);
+        }
+
+        /* Mặt sau bao thư */
+        .envelope-back {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, #f472b6, #ec4899);
+            border-radius: 14px;
+            box-shadow: 0 20px 45px -10px rgba(219, 39, 119, 0.35), 0 8px 20px -6px rgba(0, 0, 0, 0.1);
+            z-index: 1;
+        }
+
+        /* Tấm thiệp bên trong */
+        .letter-card {
+            position: absolute;
+            left: 5%;
+            bottom: 8px;
+            width: 90%;
+            height: 92%;
+            background: linear-gradient(180deg, #ffffff 0%, #fff8fa 100%);
+            border-radius: 14px;
+            padding: 16px 14px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border: 1.5px solid #fbcfe8;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transform: translateY(0) scale(0.96);
+            transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        box-shadow 0.85s ease,
+                        z-index 0s linear 0.35s;
+        }
+
+        /* Khi mở thư: Tấm thiệp trượt cao lên trên và nổi lên trước mặt bao thư */
+        .envelope-wrapper.open .letter-card {
+            transform: translateY(-56%) scale(1.04);
+            box-shadow: 0 18px 38px rgba(225, 29, 72, 0.22), 0 0 0 2px rgba(251, 207, 232, 0.8);
+            z-index: 5;
+            transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) 0.28s,
+                        box-shadow 0.85s ease 0.28s,
+                        z-index 0s linear 0.38s;
+        }
+
+        /* Các nếp gấp mặt trước bao thư tạo hình phong bì chuẩn xác */
+        .envelope-pocket {
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            overflow: hidden;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* Cánh trái */
+        .pocket-left {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #fbcfe8 0%, #f9a8d4 100%);
+            clip-path: polygon(0 0, 52% 52%, 0 100%);
+        }
+
+        /* Cánh phải */
+        .pocket-right {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(225deg, #f9a8d4 0%, #f472b6 100%);
+            clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+        }
+
+        /* Cánh dưới */
+        .pocket-bottom {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, #f472b6 0%, #fbcfe8 100%);
+            clip-path: polygon(0 100%, 50% 47%, 100% 100%);
+            filter: drop-shadow(0 -2px 5px rgba(190, 24, 93, 0.12));
+        }
+
+        /* Nắp bao thư 3D phía trên */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 58%;
+            background: linear-gradient(180deg, #ec4899 0%, #f472b6 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transform: rotateX(0deg);
+            transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1),
+                        z-index 0s linear 0.3s;
+            z-index: 4;
+            border-top-left-radius: 14px;
+            border-top-right-radius: 14px;
+            filter: drop-shadow(0 5px 8px rgba(157, 23, 77, 0.22));
+        }
+
+        .envelope-wrapper.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+            transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1),
+                        z-index 0s linear 0.25s;
+        }
+
+        /* Niêm phong trái tim đỏ nổi bật ở giữa */
+        .heart-seal {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            width: 64px;
+            height: 64px;
+            transform: translate(-50%, -50%);
+            z-index: 6;
+            cursor: pointer;
+            animation: heartbeat 1.8s infinite, pulseGlow 2s infinite;
+            transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .heart-seal:hover {
+            transform: translate(-50%, -50%) scale(1.15);
+        }
+
+        .envelope-wrapper.open .heart-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.3) rotate(25deg);
+            pointer-events: none;
+            animation: none;
+        }
+
+        /* Hiệu ứng chữ phát sáng nhẹ trên thiệp */
+        .love-title {
+            background: linear-gradient(135deg, #e11d48 0%, #db2777 50%, #be123c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 12px rgba(225, 29, 72, 0.15);
+        }
+
+        /* Họa tiết đường viền trang trí bên trong thiệp */
+        .card-inner-border {
+            position: absolute;
+            inset: 7px;
+            border: 1px dashed #f9a8d4;
+            border-radius: 10px;
+            pointer-events: none;
+        }
+
+        /* Hiệu ứng hạt trái tim bay nền & bùng nổ */
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0.6) rotate(0deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.85;
+            }
+            85% {
+                opacity: 0.75;
+            }
+            100% {
+                transform: translateY(-105vh) scale(1.15) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .floating-bg-heart {
+            position: fixed;
+            bottom: -40px;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatUp linear forwards;
+        }
+
+        /* Hạt trái tim bắn ra khi mở thư */
+        .burst-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 50;
+            transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.2s ease-out;
+        }
+
+        /* Hiệu ứng lấp lánh (sparkle) */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.7); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        .sparkle {
+            animation: twinkle 2.2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between py-8 px-4 relative overflow-hidden">
+
+    <!-- Container chứa trái tim bay lơ lửng nền -->
+    <div id="ambient-hearts" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- Phần tiêu đề phía trên -->
+    <header class="text-center z-10 mt-2 sm:mt-4">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/75 backdrop-blur-sm border border-pink-200 shadow-sm mb-3">
+            <span class="text-rose-500 text-sm animate-pulse">💌</span>
+            <span class="text-xs sm:text-sm font-semibold text-pink-600 tracking-wide">Một điều bí mật ngọt ngào</span>
+        </div>
+        <h1 class="font-romantic text-3xl sm:text-4xl md:text-5xl font-bold text-rose-600 drop-shadow-sm">
+            Gửi đến người thương
+        </h1>
+    </header>
+
+    <!-- Khu vực trung tâm chứa bao thư 3D -->
+    <main class="flex-1 flex flex-col items-center justify-center w-full z-10 my-6">
+        <div id="envelopeWrapper" class="envelope-wrapper flex flex-col items-center justify-center">
+            <div class="envelope-float">
+                <div id="envelopeStage" class="envelope-stage" role="button" tabindex="0" aria-label="Mở hoặc đóng bao thư gửi Huệ Nhi">
+                    
+                    <!-- 1. Mặt sau bao thư -->
+                    <div class="envelope-back"></div>
+
+                    <!-- 2. Tấm thiệp bên trong -->
+                    <div class="letter-card">
+                        <div class="card-inner-border"></div>
+
+                        <!-- Trang trí góc thiệp -->
+                        <div class="flex items-center gap-1.5 text-rose-400 mb-1">
+                            <span class="text-xs sparkle" style="animation-delay: 0s;">✨</span>
+                            <svg class="w-4 h-4 text-rose-500 fill-current" viewBox="0 0 24 24">
+                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                            </svg>
+                            <span class="text-xs sparkle" style="animation-delay: 0.7s;">✨</span>
+                        </div>
+
+                        <p class="text-[11px] sm:text-xs uppercase tracking-widest text-pink-400 font-semibold mb-1">
+                            Dành trọn trái tim này
+                        </p>
+
+                        <!-- Dòng chữ chính nổi bật -->
+                        <h2 class="font-romantic text-4xl sm:text-5xl font-bold love-title leading-tight py-1 px-2">
+                            Yêu Huệ Nhi
+                        </h2>
+
+                        <p class="text-xs sm:text-sm text-rose-500/90 font-medium mt-1 max-w-[230px] leading-relaxed">
+                            Mỗi ngày bên em đều là một ngày ngọt ngào nhất 💕
+                        </p>
+
+                        <!-- Hàng trái tim nhỏ xinh dưới chân thiệp -->
+                        <div class="flex items-center justify-center gap-2 mt-2.5 text-rose-500">
+                            <span class="text-xs animate-bounce" style="animation-delay: 0.1s;">💗</span>
+                            <span class="text-sm animate-bounce" style="animation-delay: 0.25s;">💖</span>
+                            <span class="text-xs animate-bounce" style="animation-delay: 0.4s;">💗</span>
+                        </div>
+                    </div>
+
+                    <!-- 3. Các nếp gấp mặt trước bao thư -->
+                    <div class="envelope-pocket">
+                        <div class="pocket-left"></div>
+                        <div class="pocket-right"></div>
+                        <div class="pocket-bottom"></div>
+                    </div>
+
+                    <!-- 4. Nắp bao thư 3D -->
+                    <div class="envelope-flap"></div>
+
+                    <!-- 5. Niêm phong hình trái tim đỏ nổi bật ở chính giữa -->
+                    <div id="heartSeal" class="heart-seal" title="Chạm để mở thư">
+                        <svg viewBox="0 0 100 100" class="w-full h-full overflow-visible">
+                            <defs>
+                                <radialGradient id="waxGrad" cx="35%" cy="30%" r="70%">
+                                    <stop offset="0%" stop-color="#ff4d6d"/>
+                                    <stop offset="55%" stop-color="#e11d48"/>
+                                    <stop offset="100%" stop-color="#9f1239"/>
+                                </radialGradient>
+                            </defs>
+                            <!-- Đổ bóng & hình trái tim sáp đỏ -->
+                            <path d="M50 86 C50 86 12 60 12 34 C12 20 23 11 35 11 C43 11 48 16 50 21 C52 16 57 11 65 11 C77 11 88 20 88 34 C88 60 50 86 50 86 Z"
+                                  fill="url(#waxGrad)"
+                                  stroke="#fecdd3"
+                                  stroke-width="2.5"/>
+                            <!-- Điểm sáng bóng trên trái tim -->
+                            <path d="M26 26 C28 20 34 18 39 19"
+                                  fill="none"
+                                  stroke="rgba(255,255,255,0.65)"
+                                  stroke-width="3"
+                                  stroke-linecap="round"/>
+                        </svg>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Lời nhắc tương tác & nút điều khiển -->
+    <footer class="text-center z-10 mb-2 sm:mb-4 flex flex-col items-center gap-3">
+        <p id="hintText" class="text-sm sm:text-base font-semibold text-rose-600 bg-white/80 backdrop-blur-sm px-5 py-2 rounded-full shadow-sm border border-pink-200 transition-all duration-300">
+            ✨ Chạm vào trái tim để mở thư ✨
+        </p>
+
+        <div class="flex items-center gap-3">
+            <button id="toggleBtn" type="button" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 active:scale-95 text-white text-sm font-semibold shadow-md shadow-rose-300/60 transition-all cursor-pointer flex items-center gap-2">
+                <span id="btnIcon">💌</span>
+                <span id="btnLabel">Mở bao thư</span>
+            </button>
+
+            <button id="loveShowerBtn" type="button" class="p-2.5 rounded-full bg-white/85 hover:bg-white active:scale-95 text-rose-500 border border-pink-200 shadow-sm transition-all cursor-pointer" title="Thả thêm trái tim">
+                💖
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const envelopeWrapper = document.getElementById('envelopeWrapper');
+            const envelopeStage = document.getElementById('envelopeStage');
+            const toggleBtn = document.getElementById('toggleBtn');
+            const btnLabel = document.getElementById('btnLabel');
+            const btnIcon = document.getElementById('btnIcon');
+            const hintText = document.getElementById('hintText');
+            const loveShowerBtn = document.getElementById('loveShowerBtn');
+            const ambientContainer = document.getElementById('ambient-hearts');
+
+            let isOpen = false;
+            const heartSymbols = ['❤️', '💖', '💕', '💗', '💓', '🌸', '✨'];
+
+            // Âm thanh chuông nhẹ nhàng bằng Web Audio API (không cần file ngoài)
+            function playSoftChime(opening) {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    const ctx = new AudioCtx();
+                    const notes = opening ? [523.25, 659.25, 783.99, 1046.50] : [659.25, 523.25];
+                    
+                    notes.forEach((freq, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.09);
+
+                        gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.09);
+                        gain.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime + idx * 0.09 + 0.03);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.09 + 0.55);
+
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+
+                        osc.start(ctx.currentTime + idx * 0.09);
+                        osc.stop(ctx.currentTime + idx * 0.09 + 0.6);
+                    });
+                } catch (e) {
+                    // Bỏ qua nếu trình duyệt chặn tự động phát âm thanh
+                }
+            }
+
+            // Tạo hiệu ứng bùng nổ trái tim quanh bao thư khi mở
+            function createHeartBurst(count = 24) {
+                const rect = envelopeStage.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+
+                for (let i = 0; i < count; i++) {
+                    const heart = document.createElement('span');
+                    heart.className = 'burst-heart';
+                    heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                    heart.style.left = `${centerX}px`;
+                    heart.style.top = `${centerY}px`;
+                    heart.style.fontSize = `${Math.random() * 14 + 14}px`;
+                    document.body.appendChild(heart);
+
+                    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                    const distance = Math.random() * 160 + 70;
+                    const destX = Math.cos(angle) * distance;
+                    const destY = Math.sin(angle) * distance - 60;
+                    const rotation = (Math.random() - 0.5) * 180;
+
+                    requestAnimationFrame(() => {
+                        heart.style.transform = `translate(${destX}px, ${destY}px) rotate(${rotation}deg) scale(1.2)`;
+                        heart.style.opacity = '0';
+                    });
+
+                    setTimeout(() => {
+                        heart.remove();
+                    }, 1250);
+                }
+            }
+
+            // Tạo trái tim bay lơ lửng liên tục ở nền
+            function spawnAmbientHeart() {
+                const el = document.createElement('span');
+                el.className = 'floating-bg-heart';
+                el.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                
+                const leftPos = Math.random() * 100;
+                const duration = Math.random() * 6 + 6; // 6s - 12s
+                const size = Math.random() * 14 + 12;
+
+                el.style.left = `${leftPos}vw`;
+                el.style.fontSize = `${size}px`;
+                el.style.animationDuration = `${duration}s`;
+
+                ambientContainer.appendChild(el);
+
+                setTimeout(() => {
+                    el.remove();
+                }, duration * 1000);
+            }
+
+            // Khởi tạo một vài trái tim nền ngay lập tức
+            for (let i = 0; i < 8; i++) {
+                setTimeout(spawnAmbientHeart, i * 400);
+            }
+            setInterval(spawnAmbientHeart, 850);
+
+            // Hàm chuyển đổi trạng thái mở / đóng bao thư
+            function toggleEnvelope() {
+                isOpen = !isOpen;
+                envelopeWrapper.classList.toggle('open', isOpen);
+                playSoftChime(isOpen);
+
+                if (isOpen) {
+                    hintText.innerHTML = '💖 Chạm lại vào bao thư để gấp thư 💖';
+                    btnLabel.textContent = 'Đóng bao thư';
+                    btnIcon.textContent = '✉️';
+                    setTimeout(() => createHeartBurst(26), 280);
+                } else {
+                    hintText.innerHTML = '✨ Chạm vào trái tim để mở thư ✨';
+                    btnLabel.textContent = 'Mở bao thư';
+                    btnIcon.textContent = '💌';
+                }
+            }
+
+            // Sự kiện nhấn vào bao thư hoặc trái tim
+            envelopeStage.addEventListener('click', toggleEnvelope);
+            toggleBtn.addEventListener('click', toggleEnvelope);
+
+            // Hỗ trợ phím Enter / Space cho khả năng truy cập
+            envelopeStage.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleEnvelope();
+                }
+            });
+
+            // Nút thả thêm mưa trái tim bất cứ lúc nào
+            loveShowerBtn.addEventListener('click', () => {
+                createHeartBurst(22);
+                playSoftChime(true);
+            });
+        });
+    </script>
+</body>
+</html>
